@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import DeadlineCountdown from './DeadlineCountdown';
+import JsonLd from '../components/JsonLd';
+import { ORGANIZATION_ID, SITE_NAME, SITE_URL, WEBSITE_ID, breadcrumbs } from '../lib/site';
 import advertImage from './open-call-advert.webp';
 
 const FILMFREEWAY_URL = 'https://filmfreeway.com/DeleteTV';
@@ -20,6 +22,8 @@ export const metadata = {
       'Submit video art, experimental shorts and AI films up to 10 min. Deadline 31 Dec 2026. Selected works are broadcast in Austria and streamed worldwide.',
     url: 'https://delete-tv.com/open-call-2027',
     type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en',
   },
   twitter: {
     card: 'summary_large_image',
@@ -90,6 +94,31 @@ const faqs = [
   ],
 ];
 
+const pageUrl = `${SITE_URL}/open-call-2027`;
+
+// Deliberately no Event type: the deadlines are not event dates and no public venue or stream URL exists yet.
+const graph = [
+  {
+    '@type': 'WebPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: metadata.title,
+    description: metadata.description,
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': ORGANIZATION_ID },
+  },
+  breadcrumbs([['DELETE TV', '/'], ['Open Call 2027', '/open-call-2027']]),
+  {
+    '@type': 'FAQPage',
+    '@id': `${pageUrl}#faq`,
+    mainEntity: faqs.map(([name, text]) => ({
+      '@type': 'Question',
+      name,
+      acceptedAnswer: { '@type': 'Answer', text },
+    })),
+  },
+];
+
 const cardClass =
   'rounded-3xl border border-cyan-500/25 bg-black/25 backdrop-blur-sm p-6 md:p-8';
 const eyebrowClass = 'text-cyan-500 text-xs tracking-[0.35em] uppercase mb-4';
@@ -127,7 +156,7 @@ export default function OpenCall2027Page() {
         <section className="border border-red-500/50 bg-black/30 backdrop-blur-md rounded-3xl shadow-[0_0_36px_rgba(239,68,68,0.14)] p-6 md:p-10 grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-x-10 gap-y-8">
           <div className="lg:col-start-1 lg:row-start-1">
             <p className="text-cyan-500 text-xs tracking-[0.35em] uppercase mb-4">
-              {'// Open_Call_2027'}
+              {'// Season_13 – Open_Call_2027'}
             </p>
             <h1 className="font-bold uppercase leading-tight text-balance drop-shadow-[0_0_24px_rgba(34,211,238,0.45)]">
               <span className="block text-cyan-400 text-sm md:text-base tracking-[0.3em] mb-3">
@@ -262,6 +291,8 @@ export default function OpenCall2027Page() {
             ))}
           </dl>
         </section>
+
+        <JsonLd graph={graph} />
 
         {/* Final CTA */}
         <section className="rounded-3xl border border-red-500/30 bg-black/25 shadow-[0_0_30px_rgba(239,68,68,0.07)] p-8 md:p-12 text-center">

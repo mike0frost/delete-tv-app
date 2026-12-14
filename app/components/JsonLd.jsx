@@ -1,0 +1,10 @@
+export default function JsonLd({ graph }) {
+  const data = { '@context': 'https://schema.org', '@graph': graph };
+  return (
+    <script
+      type="application/ld+json"
+      // "<" is escaped so CMS text can never close the script tag.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+    />
+  );
+}

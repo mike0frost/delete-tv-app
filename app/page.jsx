@@ -2,10 +2,24 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ImageLightbox from './components/ImageLightbox';
 import NewsletterForm from './components/NewsletterForm';
+import JsonLd from './components/JsonLd';
+import {
+  CAMPAIGN_NAME, ORGANIZATION_ID, SITE_DESCRIPTION, SITE_NAME, SITE_URL, WEBSITE_ID, absoluteUrl,
+} from './lib/site';
 import { client } from '../sanity/lib/client';
 import { allSeasonsQuery, newsItemsQuery } from '../sanity/lib/queries';
 
 export const revalidate = 3600;
+
+const title = `DELETE TV — Experimental Film & Video Art | ${CAMPAIGN_NAME}`;
+
+export const metadata = {
+  title,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: SITE_URL },
+  openGraph: { title, description: SITE_DESCRIPTION, url: SITE_URL, siteName: SITE_NAME, type: 'website', locale: 'en' },
+  twitter: { card: 'summary_large_image', title, description: SITE_DESCRIPTION },
+};
 
 const stats = [
   ['PLATFORM', 'DELETE TV'],
@@ -28,7 +42,38 @@ export default async function Page() {
     client.fetch(allSeasonsQuery),
     client.fetch(newsItemsQuery),
   ]);
-  const newsImages = newsItems.map((item) => item.imageUrl);
+  const news = newsItems.filter((item) => item.imageUrl);
+  const newsImages = news.map((item) => item.imageUrl);
+  const newsDetails = news.map((item, i) => ({
+    alt: item.altText || item.headline || item.caption || `DELETE TV news image ${i + 1}`,
+    headline: item.headline || item.caption,
+    description: item.description,
+    link: item.link,
+    width: item.width,
+    height: item.height,
+  }));
+  const graph = [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${SITE_URL}/#webpage`,
+      url: SITE_URL,
+      name: title,
+      description: SITE_DESCRIPTION,
+      isPartOf: { '@id': WEBSITE_ID },
+      about: { '@id': ORGANIZATION_ID },
+      mainEntity: {
+        '@type': 'ItemList',
+        name: 'DELETE TV season archive',
+        numberOfItems: seasons.length,
+        itemListElement: seasons.map((season, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: season.fullTitle,
+          url: absoluteUrl(`/broadcast/${season.slug}`),
+        })),
+      },
+    },
+  ];
   return (
     <div className="min-h-screen bg-[#030814] text-cyan-100 overflow-x-hidden relative font-mono">
       <div className="absolute inset-0 opacity-20 pointer-events-none [background-image:linear-gradient(rgba(0,180,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(0,180,255,0.08)_1px,transparent_1px)] [background-size:42px_42px]" />
@@ -43,7 +88,7 @@ export default async function Page() {
               <div className="flex items-center gap-3 text-xs tracking-[0.35em] text-cyan-300 uppercase">
                 <span className="inline-block w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_12px_#67e8f9]" />
                 <span>Online</span>
-                <span className="text-cyan-500/60">//</span>
+                <span className="text-cyan-500/60">{'//'}</span>
                 <span>Archive Signal :: Active</span>
               </div>
 
@@ -54,9 +99,9 @@ export default async function Page() {
 
               <div className="space-y-4">
                 <p className="text-cyan-300/90 text-sm md:text-base tracking-widest uppercase"># &gt; create | delete</p>
-                <p className="text-cyan-100 text-4xl md:text-6xl xl:text-7xl leading-none font-bold uppercase drop-shadow-[0_0_24px_rgba(34,211,238,0.45)] whitespace-nowrap">
-                  # &gt; DELETE TV
-                </p>
+                <h1 className="text-cyan-100 text-4xl md:text-6xl xl:text-7xl leading-none font-bold uppercase drop-shadow-[0_0_24px_rgba(34,211,238,0.45)] whitespace-nowrap">
+                  <span aria-hidden="true"># &gt; </span>DELETE TV
+                </h1>
               </div>
 
               <nav className="pt-2">
@@ -134,7 +179,7 @@ export default async function Page() {
           className="mt-10 rounded-3xl border border-red-500/50 bg-black/30 shadow-[0_0_36px_rgba(239,68,68,0.14)] p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
         >
           <div className="space-y-2">
-            <p className="text-cyan-500 text-xs tracking-[0.35em] uppercase">{'// Open_Call_2027'}</p>
+            <p className="text-cyan-500 text-xs tracking-[0.35em] uppercase">{'// Season_13 – Open_Call_2027'}</p>
             <h2 id="open-call-heading" className="text-2xl md:text-4xl text-cyan-100 uppercase tracking-wide">
               Experimental filmmakers wanted.
             </h2>
@@ -159,13 +204,14 @@ export default async function Page() {
               <p>&gt; The platform is structured around broadcast seasons — running since 2015.</p>
               <p>&gt; We welcome video art, experimental film, AI-generated short films, and creative moving image works.</p>
               <p>&gt; The broadcast archive spans Season 1 (2015) through Season 12 (2026) — 12 seasons of curated international video art.</p>
+              <p>&gt; Selected works air on OKTO TV in Austria and stream worldwide. The winner receives the DELETE TV Award.</p>
             </div>
           </div>
 
           <div className="rounded-3xl border border-cyan-500/25 bg-black/25 backdrop-blur-sm shadow-[0_0_40px_rgba(0,174,255,0.12)] p-6 md:p-8">
             <p className="text-red-400/70 text-xs tracking-[0.35em] uppercase mb-4">Submission Status</p>
             <div className="space-y-4 text-cyan-100/80 leading-relaxed">
-              <p>&gt; <span className="font-semibold">OPEN CALL — Season 13 submissions are now open.</span></p>
+              <p>&gt; <span className="font-semibold">{CAMPAIGN_NAME} submissions are now open.</span></p>
               <p>&gt; We accept video art, experimental short films, and AI-generated cinema from artists worldwide.</p>
               <p>&gt; Submit your work via FilmFreeway: <a href="https://filmfreeway.com/DeleteTV" target="_blank" rel="noopener noreferrer" className="text-red-400 hover:text-red-300 transition-colors font-semibold">Submit here →</a></p>
               <p>&gt; Archive remains accessible through the broadcast section.</p>
@@ -175,10 +221,11 @@ export default async function Page() {
 
         {/* News image grid */}
         <section id="news" className="mt-10 rounded-3xl border border-cyan-500/25 bg-black/25 backdrop-blur-sm p-6 md:p-8">
-          <p className="text-cyan-500 text-xs tracking-[0.35em] uppercase mb-2">// News_Feed</p>
+          <p className="text-cyan-500 text-xs tracking-[0.35em] uppercase mb-2">{'// News_Feed'}</p>
           <h2 className="text-3xl md:text-5xl text-cyan-100 uppercase tracking-wide mb-8">News</h2>
           <ImageLightbox
             images={newsImages}
+            details={newsDetails}
             altPrefix="News image"
             gridClassName="grid-cols-3"
             natural={true}
@@ -201,7 +248,7 @@ export default async function Page() {
           </div>
 
           <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
-            {seasons.map((season, i) => (
+            {seasons.map((season) => (
               <Link
                 key={season.slug}
                 href={`/broadcast/${season.slug}`}
@@ -211,7 +258,7 @@ export default async function Page() {
                   <div className="relative h-44 w-full overflow-hidden">
                     <Image
                       src={season.coverUrl}
-                      alt={season.fullTitle}
+                      alt={season.coverAlt || season.fullTitle}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
@@ -236,11 +283,12 @@ export default async function Page() {
           </div>
 
           <p className="mt-6 text-cyan-500/70 text-sm tracking-wide">
-            // Archive years currently visible: 2015 → 2026
+            {'// Archive years currently visible: 2015 → 2026'}
           </p>
         </section>
 
         <NewsletterForm />
+        <JsonLd graph={graph} />
 
         {/* Contact */}
         <section

@@ -79,6 +79,27 @@ export const seasonSchema = defineType({
       of: [{ type: 'url' }],
       description: 'All broadcast images for the gallery lightbox',
     }),
+    defineField({
+      name: 'seoTitle',
+      title: 'SEO Title',
+      type: 'string',
+      description: 'Optional. Search result title. Leave empty to use the Full Title.',
+      validation: (Rule) => Rule.max(70).warning('Search results cut off long titles'),
+    }),
+    defineField({
+      name: 'seoDescription',
+      title: 'SEO Description',
+      type: 'text',
+      rows: 3,
+      description: 'Optional. Search and social preview text. Leave empty to build one from the Short Description.',
+      validation: (Rule) => Rule.max(160).warning('Search results cut off long descriptions'),
+    }),
+    defineField({
+      name: 'coverAlt',
+      title: 'Cover Image Description',
+      type: 'string',
+      description: 'Optional. Describes the cover image for screen readers and search engines.',
+    }),
   ],
   orderings: [
     {

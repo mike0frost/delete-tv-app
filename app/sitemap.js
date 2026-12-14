@@ -1,30 +1,25 @@
 import { client } from '../sanity/lib/client';
-import { allSlugsQuery } from '../sanity/lib/queries';
+import { allSlugsQuery, newsItemsQuery } from '../sanity/lib/queries';
+import { SITE_URL } from './lib/site';
+
+export const revalidate = 3600;
 
 export default async function sitemap() {
-  const base = 'https://delete-tv.com';
+  const [seasons, news] = await Promise.all([
+    client.fetch(allSlugsQuery),
+    client.fetch(newsItemsQuery),
+  ]);
+  const newest = [...seasons, ...news].map((doc) => doc._updatedAt).sort().at(-1);
 
-  const seasons = await client.fetch(allSlugsQuery);
-  const seasonUrls = seasons.map((s) => ({
-    url: `${base}/broadcast/${s.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }));
-
+  // lastModified is only given where Sanity records a real edit date.
   return [
-    {
-      url: base,
-      lastModified: new Date(),
+    { url: SITE_URL, lastModified: newest, changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITE_URL}/open-call-2027`, changeFrequency: 'weekly', priority: 0.9 },
+    ...seasons.map((s) => ({
+      url: `${SITE_URL}/broadcast/${s.slug}`,
+      lastModified: s._updatedAt,
       changeFrequency: 'monthly',
-      priority: 1,
-    },
-    {
-      url: `${base}/open-call-2027`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    ...seasonUrls,
+      priority: 0.8,
+    })),
   ];
 }

@@ -19,6 +19,32 @@ export const newsItemSchema = defineType({
       description: 'Optional short caption shown on hover/alt text',
     }),
     defineField({
+      name: 'headline',
+      title: 'Headline',
+      type: 'string',
+      description: 'Optional. Shown under the image when it is opened.',
+    }),
+    defineField({
+      name: 'description',
+      title: 'Description',
+      type: 'text',
+      rows: 3,
+      description: 'Optional. One or two sentences, shown under the image when it is opened.',
+    }),
+    defineField({
+      name: 'altText',
+      title: 'Image Description (alt text)',
+      type: 'string',
+      description: 'Optional. What the image shows, including any important text in it.',
+    }),
+    defineField({
+      name: 'link',
+      title: 'Link',
+      type: 'url',
+      description: 'Optional. A page about this news item.',
+      validation: (Rule) => Rule.uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
       name: 'order',
       title: 'Display Order',
       type: 'number',

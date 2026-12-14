@@ -1,12 +1,17 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
+import { safeHttpUrl, sanityImage } from '../lib/site';
+
+const noopSubscribe = () => () => {};
 
 export default function ImageLightbox({
   images,
   altPrefix = 'Image',
+  // optional, same order as images: { alt, headline, description, link, width, height }
+  details = [],
   gridClassName = 'grid-cols-3',
   // aspectClassName is used only when natural={false}
   aspectClassName = 'aspect-square',
@@ -15,8 +20,10 @@ export default function ImageLightbox({
   natural = false,
 }) {
   const [open, setOpen] = useState(null);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const altFor = (i) => details[i]?.alt || `${altPrefix} ${i + 1}`;
+  const current = open === null ? null : details[open];
+  const link = safeHttpUrl(current?.link);
 
   const close = useCallback(() => setOpen(null), []);
 
@@ -55,8 +62,12 @@ export default function ImageLightbox({
             <button key={i} onClick={() => setOpen(i)} className={hoverClasses}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={src}
-                alt={`${altPrefix} ${i + 1}`}
+                src={sanityImage(src, { w: '800', auto: 'format', q: '80' })}
+                alt={altFor(i)}
+                width={details[i]?.width}
+                height={details[i]?.height}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto block group-hover:scale-105 transition-transform duration-500"
               />
             </button>
@@ -69,7 +80,7 @@ export default function ImageLightbox({
             >
               <Image
                 src={src}
-                alt={`${altPrefix} ${i + 1}`}
+                alt={altFor(i)}
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
                 sizes={sizes}
@@ -81,6 +92,9 @@ export default function ImageLightbox({
 
       {mounted && open !== null && createPortal(
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image viewer"
           className="fixed inset-0 z-50 bg-black/92 backdrop-blur-sm flex flex-col"
           onClick={close}
         >
@@ -105,6 +119,7 @@ export default function ImageLightbox({
             {images.length > 1 && (
               <button
                 onClick={(e) => { e.stopPropagation(); prev(); }}
+                aria-label="Previous image"
                 className="absolute left-2 text-cyan-400 text-3xl hover:text-cyan-100 transition-colors z-10 px-3 py-6"
               >
                 ‹
@@ -113,14 +128,15 @@ export default function ImageLightbox({
 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={images[open]}
-              alt={`${altPrefix} ${open + 1}`}
+              src={sanityImage(images[open], { auto: 'format', q: '85' })}
+              alt={altFor(open)}
               className="max-w-full max-h-full object-contain rounded-2xl shadow-[0_0_60px_rgba(34,211,238,0.15)] ring-1 ring-cyan-500/30"
             />
 
             {images.length > 1 && (
               <button
                 onClick={(e) => { e.stopPropagation(); next(); }}
+                aria-label="Next image"
                 className="absolute right-2 text-cyan-400 text-3xl hover:text-cyan-100 transition-colors z-10 px-3 py-6"
               >
                 ›
@@ -128,12 +144,29 @@ export default function ImageLightbox({
             )}
           </div>
 
+          {(current?.headline || current?.description || link) && (
+            <div
+              className="shrink-0 max-w-3xl mx-auto px-6 pt-4 text-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {current.headline && <p className="text-cyan-100 text-sm md:text-base">{current.headline}</p>}
+              {current.description && <p className="text-cyan-100/70 text-sm mt-1">{current.description}</p>}
+              {link && (
+                <a href={link} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-cyan-300 text-xs uppercase tracking-[0.3em] underline underline-offset-4">
+                  Read more
+                </a>
+              )}
+            </div>
+          )}
+
           {/* Bottom padding */}
           <div className="shrink-0 h-4" />
 
           {images.length > 1 && (
             <button
               onClick={(e) => { e.stopPropagation(); next(); }}
+              aria-hidden="true"
+              tabIndex={-1}
               className="absolute right-4 text-cyan-400 text-2xl hover:text-cyan-100 transition-colors z-10 px-3 py-6"
             >
               ›

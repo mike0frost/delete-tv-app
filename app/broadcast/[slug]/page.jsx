@@ -2,6 +2,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ImageLightbox from '../../components/ImageLightbox';
+import JsonLd from '../../components/JsonLd';
+import {
+  HOME_OG_IMAGE_ALT, ORGANIZATION_ID, SITE_NAME, WEBSITE_ID, absoluteUrl, breadcrumbs, sanityImage,
+} from '../../lib/site';
 import { client } from '../../../sanity/lib/client';
 import { allSeasonsQuery, seasonBySlugQuery } from '../../../sanity/lib/queries';
 
@@ -12,16 +16,41 @@ export async function generateStaticParams() {
   return seasons.map((s) => ({ slug: s.slug }));
 }
 
+function seasonSeo(season) {
+  const summary = `${season.title} (${season.date}) in the DELETE TV archive of video art and experimental film.`;
+  return {
+    title: season.seoTitle || `${season.fullTitle} — DELETE TV`,
+    description: season.seoDescription || [summary, season.desc].filter(Boolean).join(' '),
+  };
+}
+
+// Whole artwork on a dark ground at sharing-card size; nothing is cropped.
+function seasonShareImage(season) {
+  // Other hosts can't be resized here, so cards would crop them: use the brand card instead.
+  if (!season.coverUrl?.startsWith('https://cdn.sanity.io/')) {
+    return { url: '/opengraph-image.jpg', width: 1200, height: 630, alt: HOME_OG_IMAGE_ALT };
+  }
+  return {
+    url: sanityImage(season.coverUrl, { w: '1200', h: '630', fit: 'fill', bg: '030814', fm: 'jpg', q: '85' }),
+    width: 1200,
+    height: 630,
+    alt: season.coverAlt || season.fullTitle,
+  };
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const season = await client.fetch(seasonBySlugQuery, { slug });
-  if (!season) return {};
+  if (!season) return { title: 'Season not found — DELETE TV' };
+  const { title, description } = seasonSeo(season);
+  const url = absoluteUrl(`/broadcast/${slug}`);
+  const image = seasonShareImage(season);
   return {
-    title: `${season.fullTitle} — DELETE TV`,
-    description: season.desc,
-    alternates: {
-      canonical: `https://delete-tv.com/broadcast/${slug}`,
-    },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: SITE_NAME, type: 'website', locale: 'en', images: [image] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
 
@@ -38,6 +67,23 @@ export default async function BroadcastPage({ params }) {
   const next = allSeasons[currentIndex - 1] ?? null;
 
   const images = season.imageUrls ?? [];
+
+  const { title, description } = seasonSeo(season);
+  const url = absoluteUrl(`/broadcast/${slug}`);
+  const graph = [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: title,
+      description,
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': ORGANIZATION_ID },
+      ...(season.coverUrl && { primaryImageOfPage: { '@type': 'ImageObject', url: absoluteUrl(season.coverUrl) } }),
+      ...(season._updatedAt && { dateModified: season._updatedAt }),
+    },
+    breadcrumbs([['DELETE TV', '/'], [season.fullTitle, `/broadcast/${slug}`]]),
+  ];
 
   return (
     <div className="min-h-screen bg-[#030814] text-cyan-100 overflow-x-hidden relative font-mono">
@@ -58,7 +104,7 @@ export default async function BroadcastPage({ params }) {
             <div className="relative w-full h-[420px] md:h-[520px]">
               <Image
                 src={season.coverUrl}
-                alt={season.fullTitle}
+                alt={season.coverAlt || season.fullTitle}
                 fill
                 priority
                 unoptimized={season.coverUrl?.startsWith('https://static.wixstatic.com')}
@@ -100,11 +146,11 @@ export default async function BroadcastPage({ params }) {
 
         {/* Description */}
         <section className="rounded-3xl border border-cyan-500/25 bg-black/25 backdrop-blur-sm p-6 md:p-8 mb-8">
-          <p className="text-cyan-500 text-xs tracking-[0.35em] uppercase mb-4">About This Season</p>
+          <h2 className="text-cyan-500 text-xs tracking-[0.35em] uppercase mb-4">About This Season</h2>
           <p className="text-cyan-100/85 text-base md:text-lg leading-relaxed">&gt; {season.desc}</p>
           {season.artists && (
             <div className="mt-6">
-              <p className="text-cyan-500 text-xs tracking-[0.35em] uppercase mb-3">Artists</p>
+              <h3 className="text-cyan-500 text-xs tracking-[0.35em] uppercase mb-3">Artists</h3>
               <p className="text-cyan-100/75 text-sm leading-relaxed">{season.artists}</p>
             </div>
           )}
@@ -113,7 +159,7 @@ export default async function BroadcastPage({ params }) {
         {/* Image gallery */}
         {images.length > 0 && (
           <section className="rounded-3xl border border-cyan-500/25 bg-black/25 backdrop-blur-sm p-6 md:p-8 mb-8">
-            <p className="text-cyan-500 text-xs tracking-[0.35em] uppercase mb-6">Episode Stills</p>
+            <h2 className="text-cyan-500 text-xs tracking-[0.35em] uppercase mb-6">Episode Stills</h2>
             <ImageLightbox
               images={images}
               altPrefix={`${season.title} still`}
@@ -123,6 +169,8 @@ export default async function BroadcastPage({ params }) {
             />
           </section>
         )}
+
+        <JsonLd graph={graph} />
 
         {/* Prev / Next navigation */}
         <nav className="grid grid-cols-2 gap-4">

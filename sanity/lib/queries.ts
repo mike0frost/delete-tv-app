@@ -6,6 +6,7 @@ export const allSeasonsQuery = groq`
     "coverUrl": coverUrl,
     "imageUrls": imageUrls,
     wixUrl,
+    seoTitle, seoDescription, coverAlt, _updatedAt,
   }
 `
 
@@ -15,10 +16,11 @@ export const seasonBySlugQuery = groq`
     "coverUrl": coverUrl,
     "imageUrls": imageUrls,
     wixUrl,
+    seoTitle, seoDescription, coverAlt, _updatedAt,
   }
 `
 
-export const allSlugsQuery = groq`*[_type == "season"] { slug }`
+export const allSlugsQuery = groq`*[_type == "season"] | order(number desc) { slug, _updatedAt }`
 
 export const filmsBySeasonQuery = groq`
   *[_type == "film" && season._ref == $seasonId && status == "accepted"] | order(director asc) {
@@ -31,7 +33,9 @@ export const newsItemsQuery = groq`
   *[_type == "newsItem"] | order(order desc) [0...9] {
     _id,
     "imageUrl": image.asset->url,
-    caption,
+    "width": image.asset->metadata.dimensions.width,
+    "height": image.asset->metadata.dimensions.height,
+    caption, headline, description, altText, link, _updatedAt,
   }
 `
 
