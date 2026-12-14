@@ -1,13 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // No upgrade reminders for AI tools written into AGENTS.md.
+  experimental: { agentUpgrade: false },
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "static.wixstatic.com",
-        pathname: "/**",
-      },
       {
         protocol: "https",
         hostname: "cdn.sanity.io",

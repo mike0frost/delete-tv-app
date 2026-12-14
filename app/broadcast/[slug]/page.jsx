@@ -107,7 +107,6 @@ export default async function BroadcastPage({ params }) {
                 alt={season.coverAlt || season.fullTitle}
                 fill
                 priority
-                unoptimized={season.coverUrl?.startsWith('https://static.wixstatic.com')}
                 className="object-cover"
                 sizes="(max-width: 1280px) 100vw, 1152px"
               />

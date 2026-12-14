@@ -6,7 +6,7 @@
 
 The site now tells search engines and AI systems what DELETE TV is, on every page: descriptions, sharing cards, structured data, a real homepage heading, an honest sitemap and an `llms.txt`. The nine news images drop from 22.2 MB to 0.81 MB. The countdown, submit links, newsletter backend, analytics and URLs are unchanged.
 
-**Most urgent item (not part of this branch):** Next.js 16.2.3 has critical security advisories. See Security below.
+**Security update:** Next.js is upgraded from 16.2.3 to 16.5.1 and the unused Wix image host is removed, after approval.
 
 ## Audit findings and verification
 
@@ -52,6 +52,10 @@ Empty fields fall back to current behaviour. They appear in the Studio only afte
 
 `app/layout.tsx`, `app/page.jsx`, `app/open-call-2027/page.jsx`, `app/broadcast/[slug]/page.jsx`, `app/components/ImageLightbox.jsx`, `app/components/NewsletterForm.jsx`, `app/sitemap.js`, `sanity/lib/queries.ts`, `sanity/schemas/season.ts`, `sanity/schemas/newsItem.ts`. New: `app/lib/site.js`, `app/components/JsonLd.jsx`, `app/llms.txt/route.js`, `app/opengraph-image.jpg` and its alt text, this report and the Phase 2 proposal.
 
+## Upgrade notes
+
+`experimental.agentUpgrade: false` stops Next.js writing upgrade reminders for AI tools into `AGENTS.md`; `next dev` rewords its standard note there. The dev server on Windows printed a libuv assertion line while still serving every page. Checked after the upgrade: clean build, lint, type check, images, news viewer, countdown, submit links, page status codes.
+
 ## Before and after
 
 | | Before | After |
@@ -88,7 +92,7 @@ No new tokens, environment variables, cookies or trackers. New queries read only
 
 Existing issues, not changed here:
 
-1. **Next.js 16.2.3: critical advisories**, including remote code execution through image optimisation. The site uses image optimisation, and `next.config.ts` still allows `static.wixstatic.com`, a shared host where others can upload files. Vercel hosting may block some of these, which I have not verified. Recommended: upgrade to 16.5.1 (a minor release) and remove the unused Wix host, as its own tested change. `npm audit` also lists other packages (44 entries in total, mostly pulled in by Sanity).
+1. Fixed: Next.js 16.5.1 has no open advisories in `npm audit`, which now reports no critical issues. 15 high and 25 moderate entries remain in other packages; review them separately.
 2. The Sanity dataset is public. Do not import private FilmFreeway data into it.
 3. The newsletter endpoint has no rate limit and reveals whether an address is subscribed.
 4. Sanity CORS origins remain unchecked.
@@ -101,11 +105,10 @@ Existing issues, not changed here:
 
 ## Manual actions
 
-1. Approve the Next.js upgrade.
-2. Review, then approve pushing this branch.
-3. After deploy: run the Rich Results Test, check a link preview, and submit the sitemap in Google Search Console and Bing Webmaster Tools.
-4. In Vercel, redirect `www.delete-tv.com` to `delete-tv.com`, and remove or redirect `app.delete-tv.com` and the duplicate projects. They serve full copies of the site (canonicals point to the main domain).
-5. Approve the news texts below, and the Studio deploy.
+1. Review, then approve pushing this branch.
+2. After deploy: run the Rich Results Test, check a link preview, and submit the sitemap in Google Search Console and Bing Webmaster Tools.
+3. In Vercel, redirect `www.delete-tv.com` to `delete-tv.com`, and remove or redirect `app.delete-tv.com` and the duplicate projects. They serve full copies of the site (canonicals point to the main domain).
+4. Approve the news texts below, and the Studio deploy.
 
 ## Proposed news texts (not written to Sanity)
 
