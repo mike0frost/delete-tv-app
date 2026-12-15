@@ -3,6 +3,8 @@ import Link from 'next/link';
 import ImageLightbox from './components/ImageLightbox';
 import NewsletterForm from './components/NewsletterForm';
 import JsonLd from './components/JsonLd';
+import DeadlinePhase from './components/DeadlinePhase';
+import { DEADLINES, currentPhase } from './lib/deadlines';
 import {
   CAMPAIGN_NAME, ORGANIZATION_ID, SITE_DESCRIPTION, SITE_NAME, SITE_URL, WEBSITE_ID, absoluteUrl,
 } from './lib/site';
@@ -38,6 +40,7 @@ const navLinks = [
 ];
 
 export default async function Page() {
+  const initialPhase = currentPhase();
   const [seasons, newsItems] = await Promise.all([
     client.fetch(allSeasonsQuery),
     client.fetch(newsItemsQuery),
@@ -184,7 +187,13 @@ export default async function Page() {
               Experimental filmmakers wanted.
             </h2>
             <p className="text-cyan-100/80 leading-relaxed">
-              &gt; Video art, experimental shorts and AI films up to 10 minutes. Regular deadline: 31 December 2026.
+              &gt; Video art, experimental shorts and AI films up to 10 minutes.{' '}
+              <DeadlinePhase
+                initialPhase={initialPhase}
+                regular={`Regular deadline: ${DEADLINES.regular.date}.`}
+                extended={`Extended deadline: ${DEADLINES.extended.date}.`}
+                closed="Submissions are closed."
+              />
             </p>
           </div>
           <Link

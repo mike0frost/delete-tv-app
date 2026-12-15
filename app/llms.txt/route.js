@@ -1,5 +1,6 @@
 import { client } from '../../sanity/lib/client';
 import { allSeasonsQuery } from '../../sanity/lib/queries';
+import { CLOSING_TIME, DEADLINES } from '../lib/deadlines';
 import { CONTACT_EMAIL, FILMFREEWAY_URL, INSTAGRAM_URL, SITE_URL } from '../lib/site';
 
 export const revalidate = 3600;
@@ -19,8 +20,8 @@ Selected works are broadcast in Austria on OKTO TV and livestreamed worldwide. T
 - Accepted work: video art, experimental short films, narrative art shorts, AI-assisted and AI-generated films
 - Eligibility: artists worldwide
 - Maximum runtime: 10 minutes; in English or with English subtitles
-- Regular deadline: 31 December 2026 (entry fee USD 20)
-- Extended deadline: 17 February 2027 (entry fee USD 35)
+- Regular deadline: ${DEADLINES.regular.date}, ${CLOSING_TIME} (entry fee USD 20)
+- Extended deadline: ${DEADLINES.extended.date}, ${CLOSING_TIME} (entry fee USD 35)
 - Notification date: 14 March 2027
 - Event dates: 18 April to 31 August 2027
 - Submissions are made through FilmFreeway; entry fees are non-refundable

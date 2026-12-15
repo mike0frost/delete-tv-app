@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import DeadlineCountdown from './DeadlineCountdown';
+import DeadlinePhase from '../components/DeadlinePhase';
+import { CLOSING_TIME, DEADLINES, currentPhase } from '../lib/deadlines';
 import JsonLd from '../components/JsonLd';
 import { ORGANIZATION_ID, SITE_NAME, SITE_URL, WEBSITE_ID, breadcrumbs } from '../lib/site';
 import advertImage from './open-call-advert.webp';
@@ -8,42 +10,41 @@ import advertImage from './open-call-advert.webp';
 const FILMFREEWAY_URL = 'https://filmfreeway.com/DeleteTV';
 const CONTACT_EMAIL = 'office@delete-tv.com';
 
-export const metadata = {
-  metadataBase: new URL('https://delete-tv.com'),
-  title: 'DELETE TV 2027 — Open Call for Experimental Film & Video Art',
-  description:
-    'Submit video art, experimental shorts and AI films up to 10 min. Deadline 31 Dec 2026. Selected works are broadcast in Austria and streamed worldwide.',
-  alternates: {
-    canonical: 'https://delete-tv.com/open-call-2027',
-  },
-  openGraph: {
-    title: 'DELETE TV 2027 — Open Call for Experimental Film & Video Art',
-    description:
-      'Submit video art, experimental shorts and AI films up to 10 min. Deadline 31 Dec 2026. Selected works are broadcast in Austria and streamed worldwide.',
-    url: 'https://delete-tv.com/open-call-2027',
-    type: 'website',
-    siteName: SITE_NAME,
-    locale: 'en',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'DELETE TV 2027 — Open Call for Experimental Film & Video Art',
-    description:
-      'Submit video art, experimental shorts and AI films up to 10 min. Deadline 31 Dec 2026. Selected works are broadcast in Austria and streamed worldwide.',
-  },
-};
+export const revalidate = 3600;
 
-const quickFacts = [
-  ['Max runtime', '10 minutes'],
-  ['Who can submit', 'Artists worldwide'],
-  ['Regular deadline', '31 Dec 2026'],
-  ['Entry fee', '$20 / $35'],
-];
+const TITLE = 'DELETE TV 2027 — Open Call for Experimental Film & Video Art';
+
+function descriptionFor(phase) {
+  const when = {
+    regular: `Deadline ${DEADLINES.regular.short}. `,
+    extended: `Extended deadline ${DEADLINES.extended.short}. `,
+    closed: 'Submissions are closed. ',
+  }[phase];
+  return `Submit video art, experimental shorts and AI films up to 10 min. ${when}Selected works are broadcast in Austria and streamed worldwide.`;
+}
+
+export async function generateMetadata() {
+  const description = descriptionFor(currentPhase());
+  return {
+    title: TITLE,
+    description,
+    alternates: { canonical: 'https://delete-tv.com/open-call-2027' },
+    openGraph: {
+      title: TITLE,
+      description,
+      url: 'https://delete-tv.com/open-call-2027',
+      type: 'website',
+      siteName: SITE_NAME,
+      locale: 'en',
+    },
+    twitter: { card: 'summary_large_image', title: TITLE, description },
+  };
+}
 
 const dates = [
   ['Opening date', '3 August 2026'],
-  ['Regular deadline', '31 December 2026'],
-  ['Extended deadline', '17 February 2027'],
+  ['Regular deadline', DEADLINES.regular.date],
+  ['Extended deadline', DEADLINES.extended.date],
   ['Notification date', '14 March 2027'],
   ['Event dates', '18 April – 31 August 2027'],
 ];
@@ -96,14 +97,23 @@ const faqs = [
 
 const pageUrl = `${SITE_URL}/open-call-2027`;
 
+function Fact({ label, value }) {
+  return (
+    <div className="rounded-2xl border border-cyan-500/20 bg-black/30 p-4">
+      <p className="text-[10px] uppercase tracking-[0.3em] text-cyan-500 mb-2">{label}</p>
+      <p className="text-cyan-100 text-sm md:text-base">{value}</p>
+    </div>
+  );
+}
+
 // Deliberately no Event type: the deadlines are not event dates and no public venue or stream URL exists yet.
-const graph = [
+const buildGraph = (description) => [
   {
     '@type': 'WebPage',
     '@id': `${pageUrl}#webpage`,
     url: pageUrl,
-    name: metadata.title,
-    description: metadata.description,
+    name: TITLE,
+    description,
     isPartOf: { '@id': WEBSITE_ID },
     about: { '@id': ORGANIZATION_ID },
   },
@@ -140,6 +150,8 @@ function SubmitButton({ children = 'Submit via FilmFreeway' }) {
 }
 
 export default function OpenCall2027Page() {
+  const initialPhase = currentPhase();
+  const graph = buildGraph(descriptionFor(initialPhase));
   return (
     <div className="min-h-screen bg-[#030814] text-cyan-100 overflow-x-hidden relative font-mono">
       <div className="absolute inset-0 opacity-20 pointer-events-none [background-image:linear-gradient(rgba(0,180,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(0,180,255,0.08)_1px,transparent_1px)] [background-size:42px_42px]" />
@@ -186,7 +198,7 @@ export default function OpenCall2027Page() {
 
           {/* Countdown comes first in the source so it follows the button on mobile; on desktop the column is reversed so the poster sits above it. */}
           <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center flex flex-col lg:flex-col-reverse gap-5 lg:gap-6">
-            <DeadlineCountdown />
+            <DeadlineCountdown initialPhase={initialPhase} />
             <figure className="rounded-2xl overflow-hidden border border-cyan-500/20 shadow-[0_0_30px_rgba(0,174,255,0.12)]">
               <Image
                 src={advertImage}
@@ -200,12 +212,29 @@ export default function OpenCall2027Page() {
 
         {/* Quick facts */}
         <section aria-label="Key facts" className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {quickFacts.map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-cyan-500/20 bg-black/30 p-4">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-cyan-500 mb-2">{label}</p>
-              <p className="text-cyan-100 text-sm md:text-base">{value}</p>
-            </div>
-          ))}
+          <Fact label="Max runtime" value="10 minutes" />
+          <Fact label="Who can submit" value="Artists worldwide" />
+          <DeadlinePhase
+            initialPhase={initialPhase}
+            regular={
+              <>
+                <Fact label="Regular deadline" value={DEADLINES.regular.short} />
+                <Fact label="Entry fee" value={`${DEADLINES.regular.fee} / ${DEADLINES.extended.fee}`} />
+              </>
+            }
+            extended={
+              <>
+                <Fact label="Extended deadline" value={DEADLINES.extended.short} />
+                <Fact label="Entry fee" value={DEADLINES.extended.fee} />
+              </>
+            }
+            closed={
+              <>
+                <Fact label="Submissions" value="Closed" />
+                <Fact label="Notification" value="14 Mar 2027" />
+              </>
+            }
+          />
         </section>
 
         {/* Accepted work */}
@@ -254,7 +283,7 @@ export default function OpenCall2027Page() {
             <p className="mt-5 text-cyan-100/80 text-sm leading-relaxed">
               Entry fee in all three categories: <strong className="text-cyan-100">$20</strong> at
               the regular deadline, <strong className="text-cyan-100">$35</strong> at the extended
-              deadline (USD, non-refundable).
+              deadline (USD, non-refundable). All deadlines close at {CLOSING_TIME}.
             </p>
           </div>
         </section>
@@ -298,7 +327,12 @@ export default function OpenCall2027Page() {
         <section className="rounded-3xl border border-red-500/30 bg-black/25 shadow-[0_0_30px_rgba(239,68,68,0.07)] p-8 md:p-12 text-center">
           <p className="text-red-400/70 text-xs tracking-[0.35em] uppercase mb-3">Open Call 2027</p>
           <h2 className="text-2xl md:text-4xl uppercase text-cyan-100 mb-8 text-balance">
-            Submit by 31 December 2026
+            <DeadlinePhase
+              initialPhase={initialPhase}
+              regular={`Submit by ${DEADLINES.regular.date}`}
+              extended={`Submit by ${DEADLINES.extended.date}`}
+              closed="Submissions are closed"
+            />
           </h2>
           <SubmitButton />
           <p className="mt-8 text-cyan-100/70 text-sm">
