@@ -25,6 +25,7 @@ Selected works are broadcast in Austria on OKTO TV and livestreamed worldwide. T
 - Notification date: 14 March 2027
 - Event dates: 18 April to 31 August 2027
 - Submissions are made through FilmFreeway; entry fees are non-refundable
+- Selected films are normally shown through non-commercial broadcast and livestream, with occasional reruns. The DELETE TV archive is not a public catalogue of full films on demand, though OKTO TV may make some episodes available for replay
 
 - [Open Call 2027: requirements and FAQ](${SITE_URL}/open-call-2027)
 - [Submit via FilmFreeway](${FILMFREEWAY_URL}): rules, terms and current deadlines

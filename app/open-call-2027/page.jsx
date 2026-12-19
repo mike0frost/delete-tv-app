@@ -86,12 +86,16 @@ const faqs = [
     'Submissions are reviewed by DELETE TV. Originality, artistic vision and conceptual integrity increase the probability of recognition. Selected artists are notified by 14 March 2027.',
   ],
   [
+    'How will my film be shown?',
+    'Selected films are normally shown through non-commercial broadcast and livestream, with occasional reruns. OKTO TV may make some episodes available for replay. This explains what to expect and does not change the Rules & Terms on FilmFreeway.',
+  ],
+  [
     'What rights do I give DELETE TV?',
     'By submitting you authorize DELETE TV to use still frames of your work to promote you on its website, TV programs, visual art websites and event venues; to use excerpts of up to 10% of the film’s length for promotion on television; to include the film in the non-commercial DELETE TV online archive; and to screen it at festivals within DELETE TV’s partner networks. The full wording is in the Rules & Terms on FilmFreeway.',
   ],
   [
     'What is the DELETE TV archive?',
-    'A non-commercial online archive. Inclusion of your film in it is part of the authorization you give when you submit.',
+    'A non-commercial online archive. Inclusion of your film in it is part of the authorization you give when you submit. It is not a public catalogue of full films on demand.',
   ],
 ];
 
@@ -301,6 +305,10 @@ export default function OpenCall2027Page() {
             <p>
               &gt; The overall winner receives the DELETE TV Award, given to the work that bends
               perception most elegantly.
+            </p>
+            <p>
+              &gt; Selected films are normally shown through non-commercial broadcast and
+              livestream, with occasional reruns. See the FAQ below for what to expect.
             </p>
           </div>
         </section>
